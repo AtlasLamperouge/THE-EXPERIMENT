@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>The Experiment – Official Archive</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #050505;
+      --bg-alt: #0b0b0b;
+      --accent: #b30000;
+      --accent-soft: #660000;
+      --text: #f5f5f5;
+      --muted: #888888;
+      --border: #1a1a1a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Courier New", monospace;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1a0000 0, #000 40%, #000 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Subtle scanline effect */
+    body::before {
+      content: "";
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.03),
+        rgba(255, 255, 255, 0.03) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      mix-blend-mode: soft-light;
+      opacity: 0.25;
+      z-index: 0;
+    }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 16px 40px;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 24px;
+    }
+
+    header {
+      grid-column: 1 / -1;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .logo-block {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .logo-title {
+      font-size: 26px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+    }
+
+    .logo-sub {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+    }
+
+    .status-indicator {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--muted);
+    }
+
+    .status-indicator span {
+      color: var(--accent);
+    }
+
+    nav {
+      border-right: 1px solid var(--border);
+      padding-right: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      font-size: 13px;
+    }
+
+    .nav-section-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .nav-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .nav-links li a {
+      color: var(--text);
+      text-decoration: none;
+      padding: 4px 6px;
+      border-radius: 2px;
+      display: block;
+      border-left: 2px solid transparent;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+      font-size: 13px;
+    }
+
+    .nav-links li a:hover {
+      background: rgba(179, 0, 0, 0.12);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .nav-links li a.active {
+      background: rgba(179, 0, 0, 0.18);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .nav-meta {
+      font-size: 11px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      margin-top: 4px;
+      line-height: 1.5;
+    }
+
+    main {
+      padding-left: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .panel {
+      background: linear-gradient(135deg, rgba(10, 0, 0, 0.9), rgba(0, 0, 0, 0.95));
+      border: 1px solid var(--border);
+      padding: 14px 16px;
+      border-radius: 3px;
+      box-shadow: 0 0 0 1px rgba(255, 0, 0, 0.03), 0 0 18px rgba(0, 0, 0, 0.9);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top left, rgba(179, 0, 0, 0.12), transparent 55%);
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .panel-title {
+      font-size: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--accent);
+    }
+
+    .panel-meta {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+    }
+
+    .panel-body {
+      position: relative;
+      z-index: 1;
+    }
+
+    h2, h3, h4 {
+      font-weight: normal;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--accent);
+      margin: 10px 0 4px;
+      font-size: 13px;
+    }
+
+    p {
+      margin: 4px 0;
+    }
+
+    .muted {
+      color: var(--muted);
+    }
+
+    .highlight {
+      color: var(--accent);
+    }
+
+    .inline-label {
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .code-line {
+      font-size: 12px;
+      color: #ffcccc;
+      background: rgba(0, 0, 0, 0.6);
+      border-left: 2px solid var(--accent-soft);
+      padding: 3px 6px;
+      margin: 3px 0;
+      white-space: pre-wrap;
+    }
+
+    .grid-two {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .badge {
+      display: inline-block;
+      border: 1px solid var(--accent-soft);
+      padding: 2px 6px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--accent);
+      background: rgba(0, 0, 0, 0.7);
+      margin-right: 4px;
+      margin-top: 2px;
+    }
+
+    .rank-card {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      background: rgba(0, 0, 0, 0.7);
+      position: relative;
+    }
+
+    .rank-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+
+    .rank-name {
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    .rank-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 2px;
+      border: 1px solid var(--accent-soft);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      margin-bottom: 4px;
+    }
+
+    .rank-note {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .game-card {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      background: rgba(0, 0, 0, 0.7);
+    }
+
+    .game-title {
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--accent);
+      margin-bottom: 2px;
+    }
+
+    .game-tagline {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .game-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .signup-form {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+    }
+
+    input, select {
+      background: #000;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 8px;
+      font-size: 13px;
+      border-radius: 2px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(179, 0, 0, 0.4);
+    }
+
+    button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 7px 10px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      border-radius: 2px;
+      cursor: pointer;
+      margin-top: 4px;
+      transition: background 0.15s, box-shadow 0.15s;
+    }
+
+    button:hover {
+      background: #e60000;
+      box-shadow: 0 0 10px rgba(179, 0, 0, 0.6);
+    }
+
+    .signup-note {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .signup-log {
+      margin-top: 8px;
+      font-size: 12px;
+      max-height: 120px;
+      overflow-y: auto;
+      border-top: 1px solid var(--border);
+      padding-top: 6px;
+    }
+
+    .signup-entry {
+      margin-bottom: 2px;
+      color: #ffcccc;
+    }
+
+    .warning-text {
+      font-size: 11px;
+      color: var(--accent);
+      margin-top: 4px;
+    }
+
+    .footer {
+      grid-column: 1 / -1;
+      margin-top: 12px;
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .glitch {
+      display: inline-block;
+      position: relative;
+      color: var(--accent);
+      text-shadow: 1px 0 0 #ff0000, -1px 0 0 #660000;
+      animation: glitch 3s infinite;
+    }
+
+    @keyframes glitch {
+      0%, 90%, 100% {
+        transform: none;
+        opacity: 1;
+      }
+      92% {
+        transform: translateX(-1px);
+        opacity: 0.8;
+      }
+      94% {
+        transform: translateX(1px);
+        opacity: 0.9;
+      }
+      96% {
+        transform: translateX(-2px);
+        opacity: 0.7;
+      }
+      98% {
+        transform: translateX(2px);
+        opacity: 1;
+      }
+    }
+
+    /* Pre-access overlay (registry) */
+    .gate-overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,0.95), rgba(10,0,0,0.98));
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .gate {
+      width: 760px;
+      max-width: calc(100% - 40px);
+      background: linear-gradient(180deg, rgba(10,0,0,0.95), rgba(0,0,0,0.98));
+      border: 1px solid var(--border);
+      padding: 18px;
+      border-radius: 4px;
+      box-shadow: 0 0 60px rgba(0,0,0,0.9);
+    }
+
+    .gate h3 {
+      margin-bottom: 8px;
+      color: var(--accent);
+      font-size: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+    }
+
+    .gate .cols {
+      display: grid;
+      grid-template-columns: 1fr 320px;
+      gap: 12px;
+    }
+
+    .gate .panel {
+      margin: 0;
+    }
+
+    .small-muted {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .avatar-preview {
+      width: 100%;
+      height: 220px;
+      background: #0b0b0b;
+      border: 1px dashed var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 12px;
+      text-align: center;
+      padding: 8px;
+      background-size: cover;
+      background-position: center;
+    }
+
+    .lead-actions {
+      margin-top: 8px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 840px) {
+      .page {
+        grid-template-columns: 1fr;
+      }
+      nav {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 12px;
+        margin-bottom: 4px;
+      }
+      main {
+        padding-left: 0;
+      }
+      .gate .cols {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Pre-access registry overlay (Create Account only) -->
+  <div class="gate-overlay" id="gateOverlay" aria-hidden="false">
+    <div class="gate" role="dialog" aria-modal="true" aria-label="Registry">
+      <h3>Registry — Access Control</h3>
+      <div class="cols">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Create Account</div>
+            <div class="panel-meta">Registry ID: R-REG-01</div>
+          </div>
+          <div class="panel-body">
+            <form id="registerForm" class="signup-form" autocomplete="off">
+              <div class="field-group">
+                <label for="regUsername">Username</label>
+                <input id="regUsername" name="regUsername" maxlength="24" placeholder="ENTER_ALIAS" required />
+              </div>
+
+              <div class="field-group">
+                <label for="regPassword">Password</label>
+                <input id="regPassword" name="regPassword" type="password" maxlength="64" placeholder="PASSWORD" required />
+              </div>
+
+              <div class="field-group">
+                <label for="regId">Four-digit ID (0001 - 9999)</label>
+                <input id="regId" name="regId" type="number" min="1" max="9999" placeholder="e.g., 0420" required />
+              </div>
+
+              <div class="field-group">
+                <label for="regAvatar">Optional Avatar (PNG/JPG)</label>
+                <input id="regAvatar" name="regAvatar" type="file" accept="image/png, image/jpeg" />
+              </div>
+
+              <button type="submit">Register</button>
+
+              <div class="small-muted">
+                Choose a unique username and a four-digit ID. Your public handle will appear as <strong>username#ID</strong>.
+                Credentials are stored locally for this demo environment.
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Avatar Preview</div>
+            <div class="panel-meta">Optional</div>
+          </div>
+          <div class="panel-body">
+            <div class="avatar-preview" id="avatarPreview">
+              No avatar selected. Avatars uploaded during account creation will appear here when created.
+            </div>
+            <div class="small-muted">Avatars uploaded during registration are stored locally and may be used in staff/rank cards if assigned manually.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="page" id="mainPage" aria-hidden="true">
+    <header>
+      <div class="logo-block">
+        <div class="logo-title">THE EXPERIMENT</div>
+        <div class="logo-sub">Behavioral Advancement &amp; Resilience Initiative</div>
+      </div>
+      <div class="status-indicator" id="statusIndicator">
+        EST. 1966 &mdash; ACCESS LEVEL: <span>PARTICIPANT CANDIDATE</span>
+      </div>
+    </header>
+
+    <nav>
+      <div>
+        <div class="nav-section-title">Index</div>
+        <ul class="nav-links">
+          <li><a href="#overview" class="active">Overview</a></li>
+          <li><a href="#background">Background &amp; History</a></li>
+          <li><a href="#structure">Organizational Structure</a></li>
+          <li><a href="#games">Experimental Games</a></li>
+          <li><a href="#signup">Participant Enrollment</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="nav-section-title">Classification</div>
+        <div class="nav-meta">
+          <span class="inline-label">Program Type:</span> Controlled Behavioral Experiment<br />
+          <span class="inline-label">Focus:</span> Fear Response, Resilience, Incentive<br />
+          <span class="inline-label">Reward:</span> <span class="highlight">100,000</span> (single winner)<br />
+          <span class="inline-label">Status:</span> <span class="glitch">Recruitment Ongoing</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="nav-section-title">Notice</div>
+        <div class="nav-meta">
+          Participation is voluntary. By enrolling, you acknowledge exposure to intense psychological scenarios,
+          controlled stressors, and experimental environments designed to simulate extreme conditions.
+          <br /><br />
+          Detailed risk documentation is available to approved candidates only.
+        </div>
+      </div>
+    </nav>
+
+    <main>
+      <!-- OVERVIEW -->
+      <section id="overview" class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Program Overview</div>
+          <div class="panel-meta">Document ID: EXP-ROOT-01</div>
+        </div>
+        <div class="panel-body">
+          <p>
+            <span class="inline-label">The Experiment</span> is a closed-environment initiative dedicated to
+            advancing the understanding of human behavior under pressure, uncertainty, and reward-driven motivation.
+            Established in <span class="highlight">1966</span>, the organization operates at the intersection of
+            neuroscience, psychology, and applied game theory.
+          </p>
+          <p>
+            Participants are invited to engage in a series of carefully designed <span class="highlight">experimental games</span>.
+            Each scenario is constructed to help individuals confront their fears, test their limits, and explore
+            the boundaries of rational decision-making in high-stakes environments.
+          </p>
+          <p>
+            A single participant who successfully completes the full sequence of trials is awarded
+            <span class="highlight">100,000</span>. The nature of “completion” is defined by internal criteria and
+            may vary between experimental cycles.
+          </p>
+          <p class="muted">
+            This archive provides a sanitized, participant-facing summary of the program. Certain operational details,
+            including failure conditions and escalation protocols, are intentionally omitted.
+          </p>
+        </div>
+      </section>
+
+      <!-- BACKGROUND -->
+      <section id="background" class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Background &amp; History</div>
+          <div class="panel-meta">Document ID: EXP-HIST-1966</div>
+        </div>
+        <div class="panel-body">
+          <h2>Founding</h2>
+          <p>
+            The Experiment was founded in <span class="highlight">1966</span> by a coalition of clinical researchers,
+            behavioral scientists, and private benefactors seeking new methods to support individuals with
+            <span class="highlight">mental and physical illnesses</span>, as well as those in search of
+            <span class="highlight">financial opportunity</span>.
+          </p>
+          <p>
+            Early trials focused on controlled exposure therapy, immersive simulations, and incentive-based
+            decision-making tasks. Over time, the program evolved into a fully contained environment where
+            participants could be observed across extended periods.
+          </p>
+
+          <h2>Stated Mission</h2>
+          <p>
+            Officially, The Experiment exists to:
+          </p>
+          <div class="code-line">
+            &gt; “Help individuals confront their fears, reclaim agency, and unlock their full potential
+            through structured, evidence-based experiential scenarios.”
+          </div>
+          <p class="muted">
+            Unofficial interpretations of the mission vary. Some internal memoranda reference “threshold testing,”
+            “irreversible adaptation,” and “selection through stress,” though these terms do not appear in public-facing
+            documentation.
+          </p>
+
+          <h2>Public Image</h2>
+          <p>
+            Outwardly, The Experiment presents itself as a <span class="highlight">professional, scientific, and
+            humanitarian</span> organization. Recruitment materials emphasize personal growth, resilience training,
+            and the possibility of substantial financial reward for a single successful participant.
+          </p>
+          <p class="muted">
+            Historical records indicate multiple “cycles” of the program. The exact number of completed cycles,
+            as well as the number of winners, is not disclosed.
+          </p>
+        </div>
+      </section>
+
+      <!-- STRUCTURE -->
+      <section id="structure" class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Organizational Structure</div>
+          <div class="panel-meta">Document ID: EXP-ORG-02</div>
+        </div>
+        <div class="panel-body">
+          <p>
+            The Experiment is organized into distinct divisions, each responsible for a specific aspect of the
+            participant experience. Only a subset of roles is visible to candidates.
+          </p>
+
+          <h2>Visible Roles</h2>
+          <div class="grid-two">
+            <div class="rank-card">
+              <div class="rank-title">Lead Scientist</div>
+              <div id="leadAvatar" class="rank-avatar" style="background-image: url('https://image2url.com/r2/default/images/1769012912156-d72bb91c-a361-4bb5-96d1-9458758d73fa.png');" title="Lead Scientist Avatar"></div>
+              <div id="leadName" class="rank-name">The Overwatch</div>
+              <div class="rank-note">
+                Primary architect of the current experimental cycle. Oversees scenario design, participant selection,
+                and final evaluation criteria.
+              </div>
+              <div class="lead-actions" id="leadActions" style="display:none;">
+                <button id="unsetLeadBtn">Unset Lead</button>
+              </div>
+            </div>
+
+            <div class="rank-card">
+              <div class="rank-title">Senior Researcher</div>
+              <div class="rank-name">Redacted</div>
+              <div class="rank-note">
+                Manages data collection, behavioral analysis, and real-time monitoring of participant responses.
+                Communicates only through system messages.
+              </div>
+            </div>
+
+            <div class="rank-card">
+              <div class="rank-title">Observer</div>
+              <div class="rank-name">Redacted</div>
+              <div class="rank-note">
+                Silent presence within the environment. May appear as a neutral figure, non-participatory, yet always
+                watching. Not listed in official staff directories.
+              </div>
+            </div>
+
+            <div class="rank-card">
+              <div class="rank-title">Support Technician</div>
+              <div class="rank-name">Redacted</div>
+              <div class="rank-note">
+                Maintains infrastructure, communication channels, and environmental controls. Responsible for ensuring
+                that “nothing interrupts the game.”
+              </div>
+            </div>
+          </div>
+
+          <h2>Internal Divisions</h2>
+          <p>
+            <span class="badge">Design</span>
+            <span class="badge">Observation</span>
+            <span class="badge">Intervention</span>
+            <span class="badge">Containment</span>
+          </p>
+          <p class="muted">
+            Only the Design and Observation divisions are referenced in participant-facing materials. The purpose of
+            Intervention and Containment is not described, though their existence is implied in internal routing codes.
+          </p>
+        </div>
+      </section>
+
+      <!-- GAMES -->
+      <section id="games" class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Experimental Games</div>
+          <div class="panel-meta">Document ID: EXP-GAME-SET-A</div>
+        </div>
+        <div class="panel-body">
+          <p>
+            Each game within The Experiment is framed as a <span class="highlight">structured challenge</span> designed
+            to help participants confront specific fears, biases, or limitations. While the rules appear simple,
+            the implications of each decision can be profound.
+          </p>
+
+          <div class="grid-two" style="margin-top: 8px;">
+            <div class="game-card">
+              <div class="game-title">Worth It</div>
+              <div class="game-tagline">“At What Cost Do We Stop?”</div>
+              <p>
+                Participants are placed in a group and must repeatedly vote to eliminate one member each round. 
+                With every elimination, the stakes increase, remaining participants gain greater rewards, 
+                influence, or safety, but also face <span class="highlight">rising risk</span> to themselves.
+              </p>
+              <p>
+               The experiment is designed to explore how individuals make decisions when personal gain depends on the removal of others,
+                and the point at which continuing to vote becomes no longer “worth it.”
+              </p>
+              <p class="game-meta">
+                Primary focus: moral trade-offs, social pressure, self-preservation, and how people justify harm when it is framed as collective progress.
+              </p>
+            </div>
+
+            <div class="game-card">
+              <div class="game-title">Luck Over Strength</div>
+              <div class="game-tagline">“Control ends where fear begins.”</div>
+              <p>
+                   Participants are placed on a <span class="highlight">high platform</span>, suspended above the ground, where
+    physical strength offers little advantage. The true challenge is confronting fear, vertigo, and loss of control
+    while awaiting an uncertain outcome.
+              </p>
+              <p>
+                  Progress is determined by external factors rather than effort alone, forcing participants to face the discomfort
+    of vulnerability and the reality that composure, not power dictates survival.
+              </p>
+              <p class="game-meta">
+                 Primary focus: fear response, surrendering control, trust, and emotional regulation under extreme stress.
+              </p>
+            </div>
+          </div>
+
+          <h2>Progression &amp; Reward</h2>
+          <p>
+            Participants advance through multiple games in a curated sequence. Performance, choices, and behavioral
+            markers are continuously recorded. Only one participant per cycle is eligible to receive the
+            <span class="highlight">100,000</span> reward.
+          </p>
+          <p class="muted">
+            The criteria for “winning” are not disclosed to participants. This ambiguity is intentional and considered
+            essential to the integrity of the experiment.
+          </p>
+        </div>
+      </section>
+
+      <!-- SIGNUP -->
+      <section id="signup" class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Participant Enrollment</div>
+          <div class="panel-meta">Document ID: EXP-ENROLL-03</div>
+        </div>
+        <div class="panel-body">
+          <p>
+            To be considered for the next experimental cycle, candidates must register a unique identifier and select
+            a number. This information is used to assign roles, scenarios, and observation parameters.
+          </p>
+
+          <form class="signup-form" id="signupForm">
+            <div class="field-group">
+              <label for="username">Participant Identifier (Username)</label>
+              <input
+                type="text"
+                id="username"
+                name="username"
+                maxlength="24"
+                autocomplete="off"
+                required
+                placeholder="ENTER_ALIAS"
+              />
+            </div>
+
+            <div class="field-group">
+              <label for="number">Assigned Number</label>
+              <input
+                type="number"
+                id="number"
+                name="number"
+                min="1"
+                max="9999"
+                required
+                placeholder="1 - 9999"
+              />
+            </div>
+
+            <button type="submit">Submit Enrollment</button>
+
+            <div class="signup-note">
+              By submitting, you acknowledge that you are volunteering to participate in controlled experimental
+              scenarios designed to induce stress, uncertainty, and fear in a monitored environment.
+            </div>
+            <div class="warning-text">
+              Do not use your real name. Do not reuse identifiers from other platforms. You may not withdraw once
+              selected for a cycle.
+            </div>
+          </form>
+
+          <div class="signup-log" id="signupLog">
+            <div class="inline-label">Recent Enrollment Records (local)</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="footer">
+        <div>
+          &copy; 1966&ndash;2026 The Experiment. All rights reserved. Unauthorized distribution of internal documents
+          is strictly prohibited.
+        </div>
+        <div>
+          Internal Reference: <span class="highlight">EXP-ARCHIVE-WEB-INDEX</span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    /**********************************************************************
+     * Local storage keys and helpers
+     **********************************************************************/
+    const USERS_KEY = "the_experiment_users_v1";
+    const SESSION_KEY = "the_experiment_session_v1";
+    const ENROLL_KEY = "the_experiment_enrollments_v1";
+    const LEAD_KEY = "the_experiment_lead_v1";
+
+    function loadJSON(key) {
+      try {
+        return JSON.parse(localStorage.getItem(key)) || null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveJSON(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {
+        // ignore
+      }
+    }
+
+    function getUsers() {
+      const u = loadJSON(USERS_KEY);
+      return Array.isArray(u) ? u : [];
+    }
+
+    function setUsers(list) {
+      saveJSON(USERS_KEY, list);
+    }
+
+    function getSession() {
+      return loadJSON(SESSION_KEY);
+    }
+
+    function setSession(obj) {
+      saveJSON(SESSION_KEY, obj);
+    }
+
+    function clearSession() {
+      localStorage.removeItem(SESSION_KEY);
+    }
+
+    /**********************************************************************
+     * Gate (registration) logic
+     **********************************************************************/
+    const gateOverlay = document.getElementById("gateOverlay");
+    const mainPage = document.getElementById("mainPage");
+    const registerForm = document.getElementById("registerForm");
+    const statusIndicator = document.getElementById("statusIndicator");
+    const avatarPreview = document.getElementById("avatarPreview");
+    const regAvatarInput = document.getElementById("regAvatar");
+
+    function showMainForSession() {
+      const session = getSession();
+      if (session && session.handle) {
+        gateOverlay.style.display = "none";
+        gateOverlay.setAttribute("aria-hidden", "true");
+        mainPage.setAttribute("aria-hidden", "false");
+        // update status indicator
+        statusIndicator.innerHTML = `EST. 1966 &mdash; ACCESS LEVEL: <span>${session.handle}</span>`;
+        // show lead actions if current user is lead
+        renderLeadCard();
+        renderEnrollments();
+        return true;
+      } else {
+        gateOverlay.style.display = "flex";
+        gateOverlay.setAttribute("aria-hidden", "false");
+        mainPage.setAttribute("aria-hidden", "true");
+        return false;
+      }
+    }
+
+    // helper: convert file to data URL
+    function fileToDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          resolve(ev.target.result);
+        };
+        reader.onerror = function () {
+          reject(new Error("Failed to read file."));
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Live avatar preview when a file is selected (fixes avatar view bug)
+    if (regAvatarInput) {
+      regAvatarInput.addEventListener("change", async function () {
+        const file = this.files && this.files[0];
+        if (!file) {
+          avatarPreview.style.backgroundImage = "";
+          avatarPreview.textContent = "No avatar selected. Avatars uploaded during account creation will appear here when created.";
+          return;
+        }
+        try {
+          const data = await fileToDataURL(file);
+          avatarPreview.style.backgroundImage = `url('${data}')`;
+          avatarPreview.textContent = "";
+        } catch (err) {
+          avatarPreview.style.backgroundImage = "";
+          avatarPreview.textContent = "No avatar selected. Avatars uploaded during account creation will appear here when created.";
+        }
+      });
+    }
+
+    // Registration: username, password, 4-digit ID, optional avatar file
+    registerForm.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const username = document.getElementById("regUsername").value.trim();
+      const password = document.getElementById("regPassword").value;
+      const idRaw = document.getElementById("regId").value.trim();
+      const avatarFile = document.getElementById("regAvatar").files[0];
+
+      if (!username || !password || !idRaw) {
+        alert("Please complete all required fields.");
+        return;
+      }
+
+      const idNum = parseInt(idRaw, 10);
+      if (isNaN(idNum) || idNum < 1 || idNum > 9999) {
+        alert("Please choose a valid four-digit ID between 0001 and 9999.");
+        return;
+      }
+
+      const idStr = String(idNum).padStart(4, "0");
+      const handle = `${username}#${idStr}`;
+
+      // ensure uniqueness of handle
+      const users = getUsers();
+      if (users.some(u => u.handle.toLowerCase() === handle.toLowerCase())) {
+        alert("That handle is already taken. Choose a different username or ID.");
+        return;
+      }
+
+      // convert avatar to base64 if provided
+      let avatarData = null;
+      if (avatarFile) {
+        try {
+          avatarData = await fileToDataURL(avatarFile);
+        } catch (err) {
+          avatarData = null;
+        }
+      }
+
+      // store user (note: password stored in plain text for local demo only)
+      users.push({
+        handle: handle,
+        username: username,
+        id: idStr,
+        password: password,
+        avatar: avatarData
+      });
+      setUsers(users);
+
+      // auto-login after registration
+      setSession({ handle: handle, username: username, id: idStr });
+
+      // update avatar preview if provided
+      if (avatarData) {
+        avatarPreview.style.backgroundImage = `url('${avatarData}')`;
+        avatarPreview.textContent = "";
+      } else {
+        avatarPreview.style.backgroundImage = "";
+        avatarPreview.textContent = "No avatar selected. Avatars uploaded during account creation will appear here when created.";
+      }
+
+      alert("Registration complete. You are now signed in as " + handle + ".");
+      showMainForSession();
+    });
+
+    /**********************************************************************
+     * Lead Scientist card rendering and controls
+     **********************************************************************/
+    function renderLeadCard() {
+  const lead = loadJSON(LEAD_KEY);
+  const session = getSession();
+
+  // If a stored lead exists, use it
+  if (lead && lead.handle) {
+    leadNameEl.textContent = lead.handle;
+    if (lead.avatar) {
+      leadAvatarEl.style.backgroundImage = `url('${lead.avatar}')`;
+    } else {
+      // If no stored avatar, do not clear any existing inline background-image
+      // (preserve manual HTML edits or preview image)
+      if (!leadAvatarEl.style.backgroundImage || leadAvatarEl.style.backgroundImage === "none") {
+        leadAvatarEl.style.backgroundImage = "";
+      }
+    }
+  } else {
+    // No stored lead: preserve any inline background-image if present,
+    // otherwise show unassigned state
+    const currentBg = leadAvatarEl.style.backgroundImage;
+    if (!currentBg || currentBg === "none" || currentBg === "") {
+      leadNameEl.textContent = "[UNASSIGNED]";
+      leadAvatarEl.style.backgroundImage = "";
+    } else {
+      // Keep the existing inline background and show unassigned label
+      leadNameEl.textContent = "[UNASSIGNED]";
+    }
+  }
+
+  // show unset button only if current session is the lead
+  if (session && lead && session.handle === lead.handle) {
+    leadActions.style.display = "block";
+  } else {
+    leadActions.style.display = "none";
+  }
+}
+
+    // allow current logged-in user to unset themselves as Lead Scientist via a small control
+    unsetLeadBtn.addEventListener("click", function () {
+      const lead = loadJSON(LEAD_KEY);
+      const session = getSession();
+      if (!lead || !session || lead.handle !== session.handle) {
+        alert("You are not the assigned Lead Scientist.");
+        return;
+      }
+      localStorage.removeItem(LEAD_KEY);
+      renderLeadCard();
+      alert("Lead Scientist assignment removed.");
+    });
+
+    /**********************************************************************
+     * Enrollment log (unchanged behavior, but now tied to session)
+     **********************************************************************/
+    const signupForm = document.getElementById("signupForm");
+    const signupLog = document.getElementById("signupLog");
+
+    function loadEnrollments() {
+      let data;
+      try {
+        data = JSON.parse(localStorage.getItem(ENROLL_KEY)) || [];
+      } catch (e) {
+        data = [];
+      }
+      return Array.isArray(data) ? data : [];
+    }
+
+    function saveEnrollments(list) {
+      try {
+        localStorage.setItem(ENROLL_KEY, JSON.stringify(list));
+      } catch (e) {
+        // ignore storage errors silently
+      }
+    }
+
+    function renderEnrollments() {
+      const enrollments = loadEnrollments();
+      // Clear existing entries except label
+      signupLog.querySelectorAll(".signup-entry").forEach((el) => el.remove());
+
+      enrollments.slice(-10).forEach((entry) => {
+        const div = document.createElement("div");
+        div.className = "signup-entry";
+        div.innerHTML =
+          "[" +
+          entry.timestamp +
+          "] USER " +
+          escapeHtml(entry.username) +
+          " / #" +
+          escapeHtml(entry.number) +
+          " &mdash; STATUS: PENDING REVIEW";
+        signupLog.appendChild(div);
+      });
+
+      if (enrollments.length === 0) {
+        const div = document.createElement("div");
+        div.className = "signup-entry";
+        div.textContent = "No local enrollment records found.";
+        signupLog.appendChild(div);
+      }
+    }
+
+    signupForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      const username = document.getElementById("username").value.trim();
+      const number = document.getElementById("number").value.trim();
+
+      if (!username || !number) {
+        alert("Please provide both a username and a number.");
+        return;
+      }
+
+      const enrollments = loadEnrollments();
+      const timestamp = new Date().toISOString().replace("T", " ").split(".")[0];
+
+      enrollments.push({
+        username: username,
+        number: number,
+        timestamp: timestamp,
+      });
+
+      saveEnrollments(enrollments);
+      renderEnrollments();
+
+      signupForm.reset();
+
+      alert(
+        "Enrollment submitted.\n\nYour status is now: PENDING REVIEW.\nYou will not be notified when observation begins."
+      );
+    });
+
+    /**********************************************************************
+     * Navigation active state
+     **********************************************************************/
+    document.querySelectorAll("nav .nav-links a").forEach(function (link) {
+      link.addEventListener("click", function () {
+        document.querySelectorAll("nav .nav-links a").forEach(function (l) {
+          l.classList.remove("active");
+        });
+        this.classList.add("active");
+      });
+    });
+
+    /**********************************************************************
+     * Utility helpers
+     **********************************************************************/
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    /**********************************************************************
+     * Initialization
+     **********************************************************************/
+    // If a lead profile exists but no session, still render lead card when site is visible.
+    renderLeadCard();
+    renderEnrollments();
+    showMainForSession();
+  </script>
+</body>
+</html>
